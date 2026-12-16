@@ -1,0 +1,1 @@
+Flask>=3.0\nyfinance>=0.2.40\npandas>=2.0\nnumpy>=1.24\ngunicorn>=21.2\n
