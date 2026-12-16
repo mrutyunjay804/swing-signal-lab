@@ -1,0 +1,10 @@
+{
+  "name": "Swing Signal Lab",
+  "short_name": "Swing Lab",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#101827"
+}
