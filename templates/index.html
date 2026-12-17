@@ -6,7 +6,7 @@
 <body><header><small>MARKET RESEARCH</small><h1>Swing Signal <b>Lab</b></h1></header><main>
 <section class="hero"><small>YOUR DAILY EDGE STARTS HERE</small><h2>Find setups.<br><b>Manage risk.</b></h2><p>Research assistant for disciplined swing trading.</p></section>
 <nav><button data-tab="scan" class="active">Scanner</button><button data-tab="history">Predictions</button><button data-tab="guide">How it works</button></nav>
-<section id="scan" class="panel active"><div class="row"><h2>Top opportunities</h2><button id="scanBtn">Scan stocks ↗</button></div>
+<section id="scan" class="panel active"><div class="row"><h2>Top opportunities</h2><button id="scanBtn">Scan stocks ↗</button></div><p><button id="niftyBtn" type="button">Scan full Nifty 500</button></p><p id="niftyStatus" aria-live="polite"></p>
 <label>NSE symbols (comma separated)</label><textarea id="symbols">RELIANCE.NS,TCS.NS,HDFCBANK.NS,ICICIBANK.NS,INFY.NS,SBIN.NS,LT.NS</textarea>
 <p id="status">Market data loads when you scan.</p><div id="results"></div>
 <article class="card"><small>POSITION SIZING</small><h3>Investment calculator</h3><div class="grid">
@@ -15,7 +15,7 @@
 <label>Allocation cap %<input id="alloc" type="number" value="25" min=".01"></label>
 <label>Horizon days<select id="horizon"><option>5</option><option>7</option><option selected>10</option><option>15</option><option>20</option></select></label>
 </div><div id="plan">Choose a stock to build a paper trade plan.</div></article></section>
-<section id="history" class="panel"><div class="row"><h2>Prediction history</h2><button id="evalBtn">Evaluate</button></div>
+<section id="history" class="panel"><div class="row"><h2>Prediction history</h2><button id="evalBtn">Evaluate</button></div><div class="row"><button id="exportBtn" type="button">Export combined CSV</button><label class="filepick">Import CSV <input id="importFile" type="file" accept=".csv,text/csv"></label></div><p id="backupStatus">Import your latest combined backup before adding today’s predictions.</p>
 <div class="grid"><article class="card">Saved<strong id="count">0</strong></article><article class="card">Target touch rate*<strong id="rate">—</strong></article></div>
 <div id="historyList"></div><p>*Historical descriptive rate only, not a forecast.</p></section>
 <section id="guide" class="panel"><h2>How signals work</h2>
