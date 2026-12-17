@@ -77,3 +77,29 @@ async function loadHistory(){try{const d=await api("/api/history"),rows=d.rows||
 $("evalBtn").addEventListener("click",async()=>{const b=$("evalBtn");b.disabled=true;try{const d=await api("/api/evaluate",{method:"POST"});toast(`Evaluated ${d.evaluated} predictions`);await loadHistory()}catch(e){toast("Evaluation failed: "+e.message);console.error(e)}finally{b.disabled=false}});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/static/sw.js").catch(console.error));
 loadHistory();
+
+// Full Nifty 500 scan uses a background job so the browser can display progress.
+$('niftyBtn').addEventListener('click',async()=>{
+ const b=$('niftyBtn'); b.disabled=true; $('niftyStatus').textContent='Loading official Nifty 500 constituents…'; $('results').innerHTML='';
+ try{
+  const started=await api('/api/scan/nifty500/start',{method:'POST'}); const id=started.job_id;
+  let done=false;
+  while(!done){ await new Promise(r=>setTimeout(r,2500)); const st=await api('/api/scan/nifty500/status/'+encodeURIComponent(id));
+   $('niftyStatus').textContent=st.message||`Scanned ${st.done||0}/${st.total||500}`;
+   if(st.status==='complete'){
+    done=true; stocks=st.results||[];
+    $('status').textContent=`Nifty 500 scan: ${st.total_scanned} stocks analysed; ${(st.errors||[]).length} data errors. Showing top 20.`;
+    $('results').innerHTML=stocks.map((x,i)=>`<article class="stock"><div class="stockhead"><span>${i+1}. ${x.ticker}${i<5?' · TOP 5':''}</span><span class="score">${x.score}/100</span></div><div class="metrics"><div><span>Price</span><strong>${money(x.price)}</strong></div><div><span>Upside scenario</span><strong>${money(x.lo)}–${money(x.hi)}</strong></div><div><span>Stop</span><strong>${money(x.stop)}</strong></div></div><p>RSI ${x.rsi} · Volume ${x.vol}×</p><button class="choose" data-i="${i}">Build trade plan</button></article>`).join('')||'<p>No valid stocks returned. Check data errors.</p>';
+    if(st.errors&&st.errors.length) $('niftyStatus').textContent += ` First errors: ${st.errors.slice(0,3).join(' · ')}`;
+   } else if(st.status==='failed'){throw Error(st.message||'Nifty 500 scan failed')}
+  }
+ }catch(e){$('niftyStatus').textContent='Nifty 500 scan failed: '+e.message;toast(e.message)}finally{b.disabled=false}
+});
+
+$('exportBtn').addEventListener('click',()=>{window.location.href='/api/export';$('backupStatus').textContent='CSV export requested. Save the newest combined file on your phone.'});
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0]; if(!file)return;
+ const fd=new FormData();fd.append('file',file);$('backupStatus').textContent='Importing prediction backup…';
+ try{const d=await api('/api/import',{method:'POST',body:fd});$('backupStatus').textContent=d.message;toast(d.message);await loadHistory()}
+ catch(err){$('backupStatus').textContent='Import failed: '+err.message;toast('Import failed: '+err.message)}finally{e.target.value=''}
+});
